@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Profile | DocFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="mobile-bottom-nav">
+      <a href="index.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="doctors.html" class="mobile-nav-item"><i class="fas fa-search"></i><span>Find</span></a>
+      <a href="add-clinic.html" class="mobile-nav-item"><i class="fas fa-plus-circle"></i><span>Add</span></a>
+      <a href="specialties.html" class="mobile-nav-item"><i class="fas fa-stethoscope"></i><span>Specials</span></a>
+      <a href="admin-login.html" class="mobile-nav-item"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+    </div>
+
+    <div class="container">
+      <nav class="navbar">
+        <div class="logo"><h1><i class="fas fa-stethoscope"></i> DocFinder <span>| Find Doctors Near You</span></h1></div>
+        <div class="nav-links">
+          <a href="index.html">Home</a><a href="doctors.html">Find Doctors</a><a href="specialties.html">Specialties</a>
+          <a href="about.html">About Us</a><a href="contact.html">Contact</a><a href="add-clinic.html" class="btn-outline"><i class="fas fa-plus-circle"></i> Add Clinic</a>
+          <a href="admin-login.html" class="btn-reg"><i class="fas fa-user-shield"></i> Admin</a>
+        </div>
+      </nav>
+
+      <div class="breadcrumb"><a href="index.html">Home</a> <i class="fas fa-chevron-right"></i> <a href="doctors.html">Find Doctors</a> <i class="fas fa-chevron-right"></i> <span id="doctorName">Doctor Profile</span></div>
+
+      <div class="doctor-detail-grid" id="doctorDetail"><div class="loading-spinner"><i class="fas fa-spinner fa-pulse"></i> Loading doctor profile...</div></div>
+
+      <div class="similar-section"><div class="similar-header"><h3><i class="fas fa-user-plus"></i> Similar Doctors</h3><a href="doctors.html" class="view-all">View All</a></div><div class="similar-doctors-grid" id="similarDoctors"></div></div>
+    </div>
+
+    <footer><div class="container"><div class="footer-grid"><div class="footer-col"><h4>📘 DocFinder</h4><a href="about.html">About Us</a></div></div><div class="copyright"><i class="far fa-copyright"></i> 2026 DocFinder</div></div></footer>
+  </div>
+
+  <script type="module">
+    import { getDoctorById, getDoctors } from './js/supabase.js'
+
+    async function loadDetails(){ const id=new URLSearchParams(location.search).get('id'); if(!id){ location.href='doctors.html'; return } const doc=await getDoctorById(id); if(!doc){ document.getElementById('doctorDetail').innerHTML='<div class="loading-spinner">Doctor not found</div>'; return } document.title=`${doc.name} | DocFinder`; renderDetails(doc); loadSimilar(doc) }
+    function renderRatingStars(r){ let s=''; for(let i=0;i<Math.floor(r);i++) s+='<i class="fas fa-star"></i>'; if(r%1>=0.5) s+='<i class="fas fa-star-half-alt"></i>'; while(s.split('fa-star').length-1<5) s+='<i class="far fa-star"></i>'; return s }
+    function renderDetails(d){ document.getElementById('doctorDetail').innerHTML=`<div class="profile-card"><div class="doc-header"><div class="doc-avatar-large"><i class="${d.avatar_icon||'fas fa-user-md'}"></i></div><div class="doc-title"><h2>${d.name}</h2><div class="doc-specialty-badge" style="background:#fef2e6;display:inline-block;padding:6px 18px;border-radius:40px;color:#d35400;margin:10px 0;"><i class="fas fa-stethoscope"></i> ${d.specialist}</div><div class="rating-large" style="color:#ffb300;font-size:18px;margin:8px 0;">${renderRatingStars(d.rating||4.5)} ${d.rating||4.5}</div><div class="experience"><span><i class="fas fa-calendar-alt"></i> ${d.experience||'N/A'}+ Years</span></div></div></div><div class="info-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #e2edf2;"><div class="info-icon" style="width:42px;height:42px;background:#fef5ec;border-radius:30px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-map-marker-alt"></i></div><div><strong>Location</strong><br><span>${d.city||'Not specified'}</span></div></div><div class="info-row" style="display:flex;align-items:center;gap:16px;padding:14px 0;"><div class="info-icon" style="width:42px;height:42px;background:#fef5ec;border-radius:30px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-rupee-sign"></i></div><div><strong>Fee</strong><br><span style="font-size:22px;font-weight:800;color:#1f8aad;">${d.fee||'Contact'}</span></div></div><button class="btn-appointment" onclick="alert('Appointment request sent to ${d.name}')"><i class="fas fa-calendar-check"></i> Book Appointment</button></div><div class="right-panel"><div class="about-card"><h3><i class="fas fa-user-md"></i> About</h3><p>${d.about||'Experienced healthcare professional.'}</p></div><div class="schedule-card"><h3><i class="far fa-clock"></i> Timings</h3><p><i class="far fa-clock"></i> ${d.clinic_timing||'Monday - Saturday: 9AM - 5PM'}</p></div></div>` }
+    async function loadSimilar(current){ const all=await getDoctors(); const similar=all.filter(d=>d.id!==current.id&&d.specialist===current.specialist).slice(0,4); const container=document.getElementById('similarDoctors'); if(!similar.length){ container.innerHTML='<div class="loading-spinner">No similar doctors</div>'; return } container.innerHTML=similar.map(d=>`<div class="specialty-card" style="cursor:pointer;padding:20px;text-align:center;" onclick="location.href='doctor-details.html?id=${d.id}'"><div class="icon-circle" style="margin:0 auto 16px;"><i class="${d.avatar_icon||'fas fa-user-md'}"></i></div><h4>${d.name}</h4><div class="doctor-spec">${d.specialist}</div><div class="rating" style="color:#ffb300;">${renderRatingStars(d.rating||4.5)}</div><button class="btn-book" style="margin-top:12px;" onclick="event.stopPropagation();location.href='doctor-details.html?id=${d.id}'">View</button></div>`).join('') }
+    document.addEventListener('DOMContentLoaded',loadDetails)
+  </script>
+</body>
+</html>

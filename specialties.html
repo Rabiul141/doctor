@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Specialties | DocFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .specialties-hero { background: linear-gradient(135deg, #084a62 0%, #1f8aad 100%); border-radius: 28px; padding: 40px 24px; margin-bottom: 32px; text-align: center; color: white; }
+    .specialties-hero h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+    .specialties-hero p { font-size: 16px; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+    .specialties-hero .search-specialty-input { max-width: 500px; margin: 24px auto 0; background: white; border-radius: 60px; display: flex; align-items: center; padding: 6px 6px 6px 20px; }
+    .specialties-hero .search-specialty-input input { flex: 1; border: none; padding: 12px; font-size: 14px; outline: none; background: transparent; }
+    .specialties-hero .search-specialty-input button { background: #e67e22; border: none; padding: 8px 20px; border-radius: 60px; color: white; cursor: pointer; }
+    .specialty-detail-card { background: white; border-radius: 28px; padding: 24px; margin-bottom: 20px; border: 1px solid #e2edf2; }
+    .specialty-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; justify-content: space-between; }
+    .specialty-title { display: flex; align-items: center; gap: 12px; }
+    .specialty-icon-lg { width: 55px; height: 55px; border-radius: 60px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .doctor-count { background: #e67e22; color: white; padding: 5px 14px; border-radius: 40px; font-size: 12px; }
+    .view-doctors-btn { background: transparent; border: 1.5px solid #0b5e7c; color: #0b5e7c; padding: 10px 20px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-top: 16px; }
+    @media (max-width: 768px) { .specialties-hero h1 { font-size: 24px; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="mobile-bottom-nav">
+      <a href="index.html" class="mobile-nav-item"><i class="fas fa-home"></i><span>Home</span></a>
+      <a href="doctors.html" class="mobile-nav-item"><i class="fas fa-search"></i><span>Find</span></a>
+      <a href="add-clinic.html" class="mobile-nav-item"><i class="fas fa-plus-circle"></i><span>Add</span></a>
+      <a href="specialties.html" class="mobile-nav-item active"><i class="fas fa-stethoscope"></i><span>Specials</span></a>
+      <a href="admin-login.html" class="mobile-nav-item"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+    </div>
+
+    <div class="container">
+      <nav class="navbar">
+        <div class="logo"><h1><i class="fas fa-stethoscope"></i> DocFinder <span>| Find Doctors Near You</span></h1></div>
+        <div class="nav-links">
+          <a href="index.html">Home</a><a href="doctors.html">Find Doctors</a><a href="specialties.html" class="active">Specialties</a>
+          <a href="about.html">About Us</a><a href="contact.html">Contact</a><a href="add-clinic.html" class="btn-outline"><i class="fas fa-plus-circle"></i> Add Clinic</a>
+          <a href="admin-login.html" class="btn-reg"><i class="fas fa-user-shield"></i> Admin</a>
+        </div>
+      </nav>
+
+      <div class="specialties-hero"><h1><i class="fas fa-stethoscope"></i> Browse Medical Specialties</h1><p>Find the right specialist for your health needs.</p><div class="search-specialty-input"><i class="fas fa-search"></i><input type="text" id="searchSpecialty" placeholder="Search specialty..."><button id="clearSearch"><i class="fas fa-times"></i></button></div></div>
+
+      <div class="section-header"><h2><i class="fas fa-list"></i> All Specialties</h2><span id="resultCount" class="view-all">Loading...</span></div>
+      <div id="specialtiesList"><div class="loading-spinner"><i class="fas fa-spinner fa-pulse"></i> Loading specialties...</div></div>
+    </div>
+
+    <footer><div class="container"><div class="footer-grid"><div class="footer-col"><h4>📘 DocFinder</h4><a href="about.html">About Us</a></div></div><div class="copyright"><i class="far fa-copyright"></i> 2026 DocFinder</div></div></footer>
+  </div>
+
+  <script type="module">
+    import { getDoctors, getSpecialties } from './js/supabase.js'
+    const icons = { 'General Physician':'fas fa-user-md','Cardiologist':'fas fa-heartbeat','Dermatologist':'fas fa-smile','Pediatrician':'fas fa-child','Orthopedic':'fas fa-bone','Gynaecologist':'fas fa-female','Ophthalmologist':'fas fa-eye','ENT Specialist':'fas fa-ear-deaf' }
+    const colors = ['#e3f2fd','#ffebee','#fce4ec','#e8f5e9','#fff3e0','#f3e5f5','#e0f7fa','#fff8e1']
+    let allSpecialties = []
+    async function loadData(){ const specs=await getSpecialties(); const doctors=await getDoctors(); const counts={}; doctors.forEach(d=>{ if(d.specialist) counts[d.specialist]=(counts[d.specialist]||0)+1 }); allSpecialties=specs.map(s=>({name:s,count:counts[s]||0,icon:icons[s]||'fas fa-stethoscope'})); renderSpecialties(allSpecialties); document.getElementById('resultCount').innerText=`${allSpecialties.length} Specialties` }
+    function renderSpecialties(list){ const container=document.getElementById('specialtiesList'); if(!list.length){ container.innerHTML='<div class="no-results">No specialties found</div>'; return } container.innerHTML=list.map((s,i)=>`<div class="specialty-detail-card"><div class="specialty-header"><div class="specialty-title"><div class="specialty-icon-lg" style="background:${colors[i%colors.length]}"><i class="${s.icon}"></i></div><h3>${s.name}</h3></div><span class="doctor-count"><i class="fas fa-user-md"></i> ${s.count} Doctors</span></div><button class="view-doctors-btn" onclick="location.href='doctors.html?specialty=${encodeURIComponent(s.name)}'"><i class="fas fa-search"></i> Find ${s.name} Near You</button></div>`).join('') }
+    document.getElementById('searchSpecialty')?.addEventListener('input',(e)=>{ const term=e.target.value.toLowerCase(); const filtered=allSpecialties.filter(s=>s.name.toLowerCase().includes(term)); renderSpecialties(filtered); document.getElementById('resultCount').innerText=`${filtered.length} Specialties Found` })
+    document.getElementById('clearSearch')?.addEventListener('click',()=>{ document.getElementById('searchSpecialty').value=''; renderSpecialties(allSpecialties); document.getElementById('resultCount').innerText=`${allSpecialties.length} Specialties` })
+    document.addEventListener('DOMContentLoaded',loadData)
+  </script>
+</body>
+</html>

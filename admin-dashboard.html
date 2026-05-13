@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | DocFinder</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Inter',sans-serif;background:#f0f4f8;}
+    .admin-container{display:flex;min-height:100vh;}
+    .sidebar{width:260px;background:linear-gradient(180deg,#084a62 0%,#0a1f2a 100%);color:white;padding:24px 16px;position:fixed;height:100vh;}
+    .sidebar-logo{text-align:center;padding-bottom:24px;border-bottom:1px solid #1f4b62;margin-bottom:24px;}
+    .sidebar-logo h2{font-size:22px;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:6px 0;border-radius:12px;cursor:pointer;color:#b8d4e5;}
+    .nav-item:hover,.nav-item.active{background:rgba(72,181,214,0.2);color:white;}
+    .main-content{flex:1;margin-left:260px;padding:20px;}
+    .admin-header{background:white;padding:16px 20px;border-radius:20px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+    .stat-card{background:white;padding:16px;border-radius:20px;display:flex;align-items:center;gap:12px;}
+    .stat-icon{width:48px;height:48px;background:#eef2fa;border-radius:60px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#0b5e7c;}
+    .stat-info h3{font-size:24px;font-weight:800;}
+    .form-panel,.verification-panel{background:white;border-radius:28px;padding:24px;margin-bottom:24px;}
+    .form-title{font-size:20px;font-weight:700;margin-bottom:20px;color:#0b5e7c;}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;}
+    .form-group input,.form-group select,.form-group textarea{padding:10px 14px;border:1px solid #e2edf2;border-radius:12px;font-family:inherit;}
+    .full-width{grid-column:span 2;}
+    .btn-submit{background:linear-gradient(105deg,#0b5e7c,#1f8aad);color:white;padding:12px;border:none;border-radius:40px;font-weight:700;cursor:pointer;width:100%;margin-top:16px;}
+    .table-container{overflow-x:auto;background:white;border-radius:20px;padding:16px;}
+    table{width:100%;border-collapse:collapse;min-width:600px;}
+    th,td{padding:12px;text-align:left;border-bottom:1px solid #e2edf2;}
+    .status-badge{display:inline-block;padding:4px 10px;border-radius:30px;font-size:11px;font-weight:600;}
+    .status-pending{background:#fff3e0;color:#e67e22;}
+    .status-verified{background:#e8f5e9;color:#27ae60;}
+    .action-btn{padding:6px 12px;border-radius:30px;border:none;cursor:pointer;font-size:11px;margin:2px;}
+    .btn-verify{background:#27ae60;color:white;}
+    .btn-delete{background:#e74c3c;color:white;}
+    .btn-edit{background:#3498db;color:white;}
+    @media(max-width:768px){.sidebar{display:none}.main-content{margin-left:0}.stats-grid{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}.full-width{grid-column:span 1}}
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <div class="sidebar"><div class="sidebar-logo"><h2><i class="fas fa-stethoscope"></i> DocFinder</h2><p>Admin Panel</p></div>
+      <div class="nav-item active" onclick="showPanel('addDoctor')"><i class="fas fa-plus-circle"></i> Add Doctor</div>
+      <div class="nav-item" onclick="showPanel('verifyClinics')"><i class="fas fa-check-double"></i> Verify Clinics</div>
+      <div class="nav-item" onclick="showPanel('manageDoctors')"><i class="fas fa-users"></i> Manage Doctors</div>
+      <div class="nav-item" onclick="showPanel('statistics')"><i class="fas fa-chart-line"></i> Statistics</div>
+      <div style="margin-top:40px;padding-top:20px;border-top:1px solid #1f4b62;"><div class="nav-item" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</div></div>
+    </div>
+    <div class="main-content">
+      <div class="admin-header"><h1>Admin Control Panel</h1><div id="adminInfo" class="admin-badge" style="background:#2c7da0;padding:6px 16px;border-radius:40px;color:white;">Loading...</div></div>
+      <div class="stats-grid" id="statsGrid"><div class="stat-card"><div class="stat-icon"><i class="fas fa-user-md"></i></div><div class="stat-info"><h3 id="totalDoctors">0</h3><p>Total Doctors</p></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><h3 id="pendingCount">0</h3><p>Pending</p></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h3 id="verifiedCount">0</h3><p>Verified</p></div></div>
+        <div class="stat-card"><div class="stat-icon"><i class="fas fa-city"></i></div><div class="stat-info"><h3 id="totalCities">0</h3><p>Cities</p></div></div>
+      </div>
+      <div id="addDoctorPanel" class="form-panel"><div class="form-title"><i class="fas fa-user-plus"></i> Add New Doctor</div>
+        <form id="addDoctorForm"><div class="form-grid"><div class="form-group"><label>Doctor Name *</label><input type="text" id="docName" required></div><div class="form-group"><label>Specialist *</label><input type="text" id="docSpecialist" required></div><div class="form-group"><label>City *</label><input type="text" id="docCity" required></div><div class="form-group"><label>Email</label><input type="email" id="docEmail"></div><div class="form-group"><label>Phone</label><input type="text" id="docPhone"></div><div class="form-group"><label>Clinic Address</label><input type="text" id="docAddress"></div><div class="form-group"><label>Timing</label><input type="text" id="docTiming"></div><div class="form-group"><label>Fee</label><input type="text" id="docFee"></div><div class="form-group"><label>Experience</label><input type="number" id="docExperience"></div><div class="form-group"><label>Rating</label><input type="number" step="0.1" id="docRating" value="4.5"></div><div class="form-group full-width"><label>About</label><textarea id="docAbout" rows="3"></textarea></div></div><button type="submit" class="btn-submit"><i class="fas fa-save"></i> Add Doctor</button></form>
+      </div>
+      <div id="verifyClinicsPanel" style="display:none;"><div class="form-title"><i class="fas fa-clinic-medical"></i> Pending Submissions</div><div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Specialist</th><th>City</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody id="pendingTableBody"><tr><td colspan="7" class="loading">Loading...</td></tr></tbody></table></div></div>
+      <div id="manageDoctorsPanel" style="display:none;"><div class="form-title"><i class="fas fa-edit"></i> Manage Doctors</div><div class="table-container"><input type="text" id="searchDoctor" placeholder="🔍 Search by name or city..." style="width:100%;padding:12px;margin-bottom:20px;border:1px solid #e2edf2;border-radius:40px;"><table><thead><tr><th>ID</th><th>Name</th><th>Specialist</th><th>City</th><th>Status</th><th>Actions</th></tr></thead><tbody id="doctorsTableBody"><tr><td colspan="6" class="loading">Loading...</td></tr></tbody></table></div></div>
+      <div id="statisticsPanel" style="display:none;"><div class="form-title"><i class="fas fa-chart-pie"></i> Statistics</div><div class="table-container"><h4 style="margin-bottom:16px;">📊 Specialty-wise Distribution</h4><div id="specialtyStats"></div></div></div>
+    </div>
+  </div>
+  <script type="module">
+    import { supabase, isAdminLoggedIn, getCurrentAdmin, adminLogout, getAllDoctorsForAdmin, getPendingDoctors, addDoctor, updateDoctorStatus, deleteDoctor, getAdminStats } from './js/supabase.js'
+    let allDoctors=[]
+    async function checkAuth(){ if(!await isAdminLoggedIn()) location.href='admin-login.html'; else { const a=await getCurrentAdmin(); if(a) document.getElementById('adminInfo').innerHTML=`Welcome, ${a.email}` } }
+    async function loadStats(){ const s=await getAdminStats(); document.getElementById('totalDoctors').innerText=s.total; document.getElementById('pendingCount').innerText=s.pending; document.getElementById('verifiedCount').innerText=s.verified; document.getElementById('totalCities').innerText=s.cities; document.getElementById('specialtyStats').innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">'+Object.entries(s.specialtyDistribution).map(([spec,c])=>`<div style="background:#f8faff;padding:12px;border-radius:16px;"><strong>${spec}</strong><br>${c} doctors</div>`).join('')+'</div>' }
+    async function loadAll(){ allDoctors=await getAllDoctorsForAdmin(); renderDoctorsTable(allDoctors) }
+    async function loadPending(){ const pending=await getPendingDoctors(); const tbody=document.getElementById('pendingTableBody'); if(!pending.length){ tbody.innerHTML='<tr><td colspan="7">No pending submissions</td></tr>'; return } tbody.innerHTML=pending.map(d=>`<tr><td>${d.id}</td><td><strong>${d.name||''}</strong></td><td>${d.specialist||''}</td><td>${d.city||''}</td><td>${d.email||'-'}</td><td><span class="status-badge status-pending">pending</span></td><td><button class="action-btn btn-verify" onclick="verifyDoctor(${d.id})"><i class="fas fa-check"></i> Verify</button><button class="action-btn btn-delete" onclick="deleteDoctor(${d.id})"><i class="fas fa-trash"></i> Reject</button></td></tr>`).join('') }
+    function renderDoctorsTable(docs){ const tbody=document.getElementById('doctorsTableBody'); if(!docs.length){ tbody.innerHTML='<tr><td colspan="6">No doctors</td></tr>'; return } tbody.innerHTML=docs.map(d=>`<tr><td>${d.id}</td><td><strong>${d.name||''}</strong></td><td>${d.specialist||''}</td><td>${d.city||''}</td><td><span class="status-badge ${d.status==='verified'?'status-verified':'status-pending'}">${d.status||'pending'}</span></td><td><button class="action-btn btn-edit" onclick="editDoctor(${d.id})"><i class="fas fa-edit"></i></button>${d.status!=='verified'?`<button class="action-btn btn-verify" onclick="verifyDoctor(${d.id})"><i class="fas fa-check"></i></button>`:''}<button class="action-btn btn-delete" onclick="deleteDoctor(${d.id})"><i class="fas fa-trash"></i></button></td></tr>`).join('') }
+    async function handleAddDoctor(e){ e.preventDefault(); const newDoc={name:document.getElementById('docName').value,specialist:document.getElementById('docSpecialist').value,city:document.getElementById('docCity').value,email:document.getElementById('docEmail').value,phone:document.getElementById('docPhone').value,location:document.getElementById('docAddress').value,clinic_timing:document.getElementById('docTiming').value,fee:document.getElementById('docFee').value,experience:parseInt(document.getElementById('docExperience').value)||0,rating:parseFloat(document.getElementById('docRating').value)||4.5,about:document.getElementById('docAbout').value}; const r=await addDoctor(newDoc); if(r.success){ alert('✅ Doctor added'); document.getElementById('addDoctorForm').reset(); refreshAll() }else alert('❌ Error: '+r.error) }
+    window.verifyDoctor=async(id)=>{ if(await updateDoctorStatus(id,'verified')){ alert('✅ Verified'); refreshAll() }else alert('Error') }
+    window.deleteDoctor=async(id)=>{ if(confirm('Delete?')){ if(await deleteDoctor(id)){ alert('Deleted'); refreshAll() }else alert('Error') } }
+    window.editDoctor=async(id)=>{ const d=allDoctors.find(d=>d.id===id); if(!d)return; const n=prompt('Edit name:',d.name); if(n&&n!==d.name){ await supabase.from('doctors').update({name:n}).eq('id',id); refreshAll() } }
+    async function refreshAll(){ await loadStats(); await loadAll(); await loadPending() }
+    document.getElementById('searchDoctor')?.addEventListener('input',(e)=>{ const t=e.target.value.toLowerCase(); const f=allDoctors.filter(d=>(d.name&&d.name.toLowerCase().includes(t))||(d.city&&d.city.toLowerCase().includes(t))||(d.specialist&&d.specialist.toLowerCase().includes(t))); renderDoctorsTable(f) })
+    window.showPanel=function(p){ document.getElementById('addDoctorPanel').style.display='none'; document.getElementById('verifyClinicsPanel').style.display='none'; document.getElementById('manageDoctorsPanel').style.display='none'; document.getElementById('statisticsPanel').style.display='none'; document.getElementById(p+'Panel').style.display='block'; if(p==='verifyClinics') loadPending(); if(p==='manageDoctors') loadAll(); if(p==='statistics') loadStats() }
+    document.getElementById('addDoctorForm')?.addEventListener('submit',handleAddDoctor)
+    document.getElementById('logoutBtn')?.addEventListener('click',async()=>{ if(confirm('Logout?')){ await adminLogout(); location.href='admin-login.html' } })
+    async function init(){ await checkAuth(); await refreshAll(); showPanel('addDoctor') }
+    init()
+  </script>
+</body>
+</html>
